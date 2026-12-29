@@ -1,0 +1,86 @@
+/* Bible versions (built in and imported), commentaries and dictionaries. Used by index.html. */
+const Study=(()=>{
+const B=BOOKS,G=BOOK_FILES,get=(()=>{const c={};return u=>c[u]??=fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.json()}).catch(e=>{delete c[u];throw e})})();
+const built=[{id:'kjv',name:'King James Version',short:'KJV'},{id:'bsb',name:'Berean Standard Bible',short:'BSB'}];let own=[],all=[],words=null;
+/* imported versions live in this browser's IndexedDB, one record per book */
+let idb;const base=()=>idb??=new Promise((ok,no)=>{const q=indexedDB.open('qtBibles',1);q.onupgradeneeded=()=>{q.result.createObjectStore('list',{keyPath:'id'});q.result.createObjectStore('books')};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}).catch(e=>{idb=null;throw e});
+const run=async(mode,f)=>{const d=await base();return new Promise((ok,no)=>{const t=d.transaction(['list','books'],mode),r=f(t.objectStore('list'),t.objectStore('books'));t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>no(t.error||Error('Storage is full'))})};
+const load=async()=>{try{all=(await run('readonly',l=>l.getAll())).sort((a,b)=>a.name.localeCompare(b.name))}catch{all=[]}own=all.filter(x=>!x.kind);words=null};
+const versions=()=>[...built,...own],ver=id=>versions().find(v=>v.id===id);
+async function chapter(id,b,c){if(ver(id)?.books){const x=await run('readonly',(l,s)=>s.get(id+'/'+b));return x?.[c-1]||null}
+ return(await get('bible/'+id+G[B.findIndex(x=>x.id===b)]+'.json')).find(x=>x.id===b).chapters[c-1]}
+const remove=async id=>{await run('readwrite',(l,s)=>{l.delete(id);s.delete(IDBKeyRange.bound(id+'/',id+'/\uffff'))});await load()};
+/* ---- reading Bible files: FreeShow (.fsb, JSON), Zefania, OSIS, Beblia and OpenSong XML ---- */
+const OS='Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev'.split(' ');
+const key=s=>String(s||'').toLowerCase().replace(/^\s*(iii|3rd|third)\s+/,'3').replace(/^\s*(ii|2nd|second)\s+/,'2').replace(/^\s*(i|1st|first)\s+/,'1').replace(/[^\p{L}\p{N}]/gu,'');
+const N={psalm:18,songofsongs:21,canticles:21,canticleofcanticles:21,actsoftheapostles:43,revelationofjohn:65,revelationofjesuschrist:65,apocalypse:65};B.forEach((b,i)=>{N[key(b.n)]=N[key(b.id)]=N[key(OS[i])]=i});
+const tidy=s=>String(s??'').replace(/<(note|f)\b[\s\S]*?<\/\1>/gi,'').replace(/<[^>]*>/g,'').replace(/&(amp|lt|gt|quot|apos|nbsp|#39);/g,(m,x)=>({amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ','#39':"'"})[x]).replace(/\[\d+\]\s?/g,'').replace(/\s+/g,' ').trim();
+const vals=x=>Array.isArray(x)?x:x&&typeof x==='object'?Object.values(x):[];
+function fromJson(t){let x=JSON.parse(t);if(Array.isArray(x)&&x[1]?.books)x=x[1];if(!x?.books)throw Error('no Bible books inside');
+ return{name:x.name||x.translation||x.metadata?.title||'',copyright:x.metadata?.copyright||x.copyright||'',books:vals(x.books).map(b=>({name:b.name||b.id||b.abbreviation,number:+b.number,chapters:vals(b.chapters).map((c,i)=>({n:parseInt(c.number??c.chapter)||i+1,v:vals(c.verses).map((v,j)=>typeof v==='string'?[j+1,v]:[parseInt(v.number??v.verse)||j+1,v.text??v.value])}))}))}}
+function fromXml(t){const d=new DOMParser().parseFromString(t.replace(/^[^<]+/,''),'text/xml'),r=d.documentElement;if(d.querySelector('parsererror'))throw Error('the XML is damaged');
+ const kids=(e,...n)=>[...e.children].filter(c=>n.includes(c.localName.toLowerCase())),at=(e,...n)=>{for(const a of e.attributes)if(n.includes(a.localName.toLowerCase()))return a.value};
+ if(r.localName.toLowerCase()==='osis'||r.querySelector('osisText')){const m=new Map;let cur=null;
+  const put=s=>{if(!cur)return;const[b,c,v]=cur.split(' ')[0].split('.');if(!m.has(b))m.set(b,new Map);const k=m.get(b),n=+c;if(!k.has(n))k.set(n,new Map);const o=k.get(n),j=parseInt(v);o.set(j,(o.get(j)||'')+s)};
+  const walk=e=>{for(const n of e.childNodes){if(n.nodeType===3||n.nodeType===4){put(n.data);continue}if(n.nodeType!==1||['note','header'].includes(n.localName)||(n.localName==='title'&&!cur))continue;
+   if(n.localName==='verse'){const id=n.getAttribute('sID')||n.getAttribute('osisID');if(n.hasAttribute('eID')){cur=null;continue}if(n.hasAttribute('sID')||!n.childNodes.length){cur=n.getAttribute('osisID')||id;continue}cur=id;walk(n);cur=null}else{walk(n);put(' ')}}};walk(r);
+  return{name:r.querySelector('work > title')?.textContent||'',copyright:r.querySelector('work > rights')?.textContent||'',books:[...m].map(([b,c])=>({name:b,number:NaN,chapters:[...c].map(([n,v])=>({n,v:[...v]}))}))}}
+ const books=[];const find=e=>{for(const c of e.children)/^(biblebook|book|b)$/i.test(c.localName)?books.push(c):find(c)};find(r);if(!books.length)throw Error('this is not a Bible format the page can read');
+ r.querySelectorAll('NOTE,note,XREF,xref').forEach(e=>e.remove());const info=n=>[...r.querySelectorAll('INFORMATION > *')].find(e=>e.localName.toLowerCase()===n)?.textContent;
+ return{name:info('title')||at(r,'biblename','name','translation')||'',copyright:info('rights')||at(r,'info','copyright')||'',books:books.map(b=>({name:at(b,'bname','name')||(at(b,'n')&&isNaN(at(b,'n'))?at(b,'n'):'')||at(b,'bsname','babbr'),number:+(at(b,'bnumber','number')||at(b,'n')),chapters:kids(b,'chapter','c').map((c,i)=>({n:parseInt(at(c,'cnumber','number','n'))||i+1,v:kids(c,'vers','verse','v').map((v,j)=>[parseInt(at(v,'vnumber','number','n'))||j+1,v.textContent])}))}))}}
+function read(bytes,file){if(isDb(bytes))return readDb(bytes,file);const head=new TextDecoder('latin1').decode(bytes.subarray(0,200)),enc=bytes[0]===255&&bytes[1]===254?'utf-16le':bytes[0]===254&&bytes[1]===255?'utf-16be':/encoding=["']([\w-]+)/i.exec(head)?.[1]||'utf-8';let t;try{t=new TextDecoder(/^utf-?16$/i.test(enc)?'utf-8':enc).decode(bytes)}catch{t=new TextDecoder().decode(bytes)}
+ t=t.trimStart();const x=/^[{[]/.test(t)?fromJson(t):fromXml(t),n=x.books.length,out={},big=x.books.some(b=>b.number>66)||n>66;let extra=0,verses=0;
+ x.books.forEach((b,i)=>{let k=N[key(b.name)];if(k===undefined&&!big)k=b.number>=1?b.number-1:n===27?i+39:n===66||n===39?i:undefined;if(k===undefined||!B[k]||out[B[k].id]){extra++;return}
+  const cs=[];for(const c of b.chapters){if(c.n<1||c.n>B[k].c)continue;const a=[];for(const[v,s]of c.v){const y=tidy(s);if(y&&v>0&&v<200){a[v-1]=a[v-1]?a[v-1]+' '+y:y;verses++}}cs[c.n-1]=Array.from(a,z=>z||'')}if(cs.length)out[B[k].id]=Array.from(cs,z=>z||null)});
+ if(!verses)throw Error('no verses found');return{name:tidy(x.name)||file,copyright:tidy(x.copyright).slice(0,300),books:out,extra}}
+async function save(v,file){if(v.kind){const id=v.kind+'-'+(key(file)||key(v.name)),rec={id,kind:v.kind,name:v.name,count:v.count};await run('readwrite',(l,s)=>{s.delete(IDBKeyRange.bound(id+'/',id+'/\uffff'));if(v.kind==='dict')s.put(v.words,id+'/words');else for(const b in v.notes)s.put(v.notes[b],id+'/'+b);l.put(rec)});return rec}
+ const id='my-'+(key(file)||key(v.name)||'bible');const same=versions().find(o=>o.name===v.name&&o.id!==id),short=v.name.length<14?v.name:file.length<14?file:v.name;
+ const rec={id,name:same?`${v.name} (${file})`:v.name,short,copyright:v.copyright,books:Object.keys(v.books).length};await run('readwrite',(l,s)=>{s.delete(IDBKeyRange.bound(id+'/',id+'/\uffff'));for(const b in v.books)s.put(v.books[b],id+'/'+b);l.put(rec)});own=own.filter(o=>o.id!==id).concat(rec);return rec}
+/* ---- MyBible, MySword and e-Sword modules (SQLite): Bibles, commentaries and dictionaries ---- */
+const isDb=b=>b.length>15&&new TextDecoder('latin1').decode(b.subarray(0,15))==='SQLite format 3';
+let SQL;const engine=async()=>{if(SQL)return;if(!window.initSqlJs)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/sql-asm.js';s.onload=ok;s.onerror=()=>no(Error('the module reader did not load'));document.head.append(s)});SQL=await initSqlJs()};
+const MB=[...Array.from({length:16},(_,i)=>10+i*10),190,220,230,240,250,260,290,300,310,330,340,350,360,370,380,390,400,410,420,430,440,450,460,...Array.from({length:27},(_,i)=>470+i*10)];
+const CP='€ ‚ƒ„…†‡ˆ‰Š‹Œ Ž  ‘’“”•–—˜™š›œ žŸ';
+const plain=s=>{s=String(s??'');if(/^\s*\{\\rtf/.test(s))s=s.replace(/\{\\(fonttbl|colortbl|stylesheet|\*)[^{}]*(\{[^{}]*\}[^{}]*)*\}/g,'').replace(/\\(par|line)\b ?/g,'\n').replace(/\\u(-?\d+)\s?\??/g,(m,n)=>String.fromCharCode(+n&65535)).replace(/\\'([0-9a-f]{2})/gi,(m,x)=>{const n=parseInt(x,16);return n>=128&&n<160?CP[n-128]:String.fromCharCode(n)}).replace(/\\[a-z]+-?\d* ?/gi,'').replace(/[{}]/g,'');
+ return s.replace(/<(script|style)[\s\S]*?<\/\1>/gi,'').replace(/<(br|\/p|\/div|\/li|\/h\d|\/tr)\b[^>]*>/gi,'\n').replace(/<[^>]*>/g,'').replace(/&#(x?)([0-9a-f]+);/gi,(m,h,n)=>String.fromCodePoint(Math.min(parseInt(n,h?16:10)||32,1114111))).replace(/&(amp|lt|gt|quot|apos|nbsp|mdash|ndash|rsquo|lsquo|rdquo|ldquo);/g,(m,x)=>({amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',mdash:'—',ndash:'–',rsquo:'’',lsquo:'‘',rdquo:'”',ldquo:'“'})[x]).replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n{3,}/g,'\n\n').trim()};
+function readDb(bytes,file){let d;try{d=new SQL.Database(bytes);const T={};for(const[n]of d.exec("select name from sqlite_master where type in ('table','view')")[0]?.values||[])T[n.toLowerCase()]=(d.exec(`pragma table_info("${n.replace(/"/g,'""')}")`)[0]?.values||[]).map(c=>c[1].toLowerCase());
+ const has=(t,...c)=>T[t]&&c.every(x=>T[t].includes(x)),q=(s,f)=>{const st=d.prepare(s);while(st.step())f(st.get());st.free()};let name=file;try{if(has('info','name','value'))q("select value from info where name='description'",r=>{name=r[0]});else if(T.details){const c=['description','title','abbreviation'].find(x=>T.details.includes(x));if(c)q(`select ${c} from details limit 1`,r=>{name=r[0]})}}catch{}name=plain(name).slice(0,90)||file;
+ const my=n=>MB.indexOf(+n),std=n=>+n>=1&&+n<=66?+n-1:-1,out={};let count=0;
+ const verse=(i,c,v,t)=>{if(!B[i])return;t=tidy(String(t??'').replace(/<S>.*?<\/S>|<(RF|TS\d?)\b[^>]*>[\s\S]*?<(Rf|Ts\d?)>/g,''));if(!t||c<1||c>B[i].c||v<1||v>199)return;const b=out[B[i].id]??=Array(B[i].c).fill(null),a=b[c-1]??=[];while(a.length<v)a.push('');a[v-1]=t;count++};
+ const note=(i,c,v,ti,t)=>{if(!B[i])return;t=plain(t);c=Math.max(1,+c||1);if(!t||c>B[i].c)return;const b=out[B[i].id]??=Array(B[i].c).fill(null);(b[c-1]??=[]).push([+v||0,ti,t]);count++};
+ const tl=(v,e,c,c2)=>+v?(c2&&+c2!==+c?`From verse ${v} to ${c2}:${e}`:+e&&+e!==+v?`Verses ${v}-${e}`:`Verse ${v}`):'About this chapter';let kind='note';
+ if(has('verses','book_number','text')){kind='';q('select book_number,chapter,verse,text from verses',r=>verse(my(r[0]),+r[1],+r[2],r[3]))}
+ else if(has('bible','scripture')){kind='';q('select book,chapter,verse,scripture from bible',r=>verse(std(r[0]),+r[1],+r[2],typeof r[3]==='string'&&r[3].startsWith('{\\rtf')?plain(r[3]):r[3]))}
+ else if(has('commentaries','book_number','text'))q('select book_number,chapter_number_from,verse_number_from,chapter_number_to,verse_number_to,text from commentaries',r=>note(my(r[0]),r[1],r[2],tl(r[2],r[4],r[1],r[3]),r[5]));
+ else if(has('commentary','book','chapter')){const c=['data','comments','comment'].find(x=>T.commentary.includes(x)),f=T.commentary.includes('fromverse');q(`select book,chapter,${f?'fromverse,toverse':'verse,verse'},${c} from commentary`,r=>note(std(r[0]),r[1],r[2],tl(r[2],r[3]),r[4]))}
+ else if(has('verses','book','comments')||has('versecommentary','book','comments')){const t=T.versecommentary?'versecommentary':'verses',C=T[t],p=(...n)=>n.find(x=>C.includes(x))||0;q(`select book,${p('chapterbegin','chapter')},${p('versebegin','verse')},${p('chapterend')},${p('verseend')},comments from ${t}`,r=>note(std(r[0]),r[1],r[2],tl(r[2],r[4],r[1],r[3]),r[5]));
+  const ct=['chapters','chaptercommentary'].find(x=>has(x,'book','chapter','comments'));if(ct)q(`select book,chapter,comments from ${ct}`,r=>note(std(r[0]),r[1],0,'About this chapter',r[2]));const bt=['books','bookcommentary'].find(x=>has(x,'book','comments'));if(bt)q(`select book,comments from ${bt}`,r=>note(std(r[0]),1,0,'About this book',r[1]))}
+ else if(T.dictionary){const C=T.dictionary,w=['topic','word'].find(x=>C.includes(x)),x=['definition','data'].find(y=>C.includes(y));if(!w||!x)throw Error('this dictionary layout is not recognised');kind='dict';const words=[];q(`select ${w},${x} from dictionary`,r=>{const t=plain(r[1]);if(r[0]&&t)words.push([plain(r[0]),t])});count=words.length;if(!count)throw Error('no entries found');return{kind,name,words,count}}
+ else throw Error('this module layout is not recognised, or it is locked by its publisher');
+ if(!count)throw Error('nothing readable inside, it may be locked by its publisher');if(!kind)return{name,copyright:'',books:out,extra:0};
+ for(const b in out)for(const c of out[b])c?.sort((x,y)=>x[0]-y[0]);return{kind,name,notes:out,count}}finally{d?.close()}}
+const rest=()=>new Promise(r=>setTimeout(r,20));
+async function add(files,say){const good=[],bad=[];
+ const one=async(name,bytes,deep=0)=>{const file=name.split(/[\\/]/).pop();if(/^\.|__MACOSX/.test(file)||name.includes('__MACOSX')||!bytes.length)return;
+  if(bytes[0]===80&&bytes[1]===75&&deep<3){const list=[];fflate.unzipSync(bytes,{filter:f=>{if(!f.name.endsWith('/'))list.push(f.name);return false}});
+   for(const n of list){if(!/\.(fsb|json|xml|osis|zip|opensong|sqlite3?|db3?|mybible|cmt[xi]|dct[xi]|bbl[xi])$/i.test(n)&&/\.\w{2,7}$/.test(n)){bad.push([n.split('/').pop(),'not a file type the page can read']);continue}say(`Opening ${n.split('/').pop()}…`);await rest();try{await one(n,fflate.unzipSync(bytes,{filter:f=>f.name===n})[n],deep+1)}catch(e){bad.push([n.split('/').pop(),e.message])}}return}
+  say(`Adding ${file}, ${good.length} added so far…`);await rest();try{const base=file.replace(/(\.(bbl|cmt|dct|commentaries|dictionary))?\.\w+$/i,'');if(isDb(bytes))await engine();const v=read(bytes,base),r=await save(v,base);good.push({...r,extra:v.extra})}catch(e){bad.push([file,e instanceof SyntaxError?'the file is damaged':e.message])}};
+ for(const f of files)try{await one(f.name,new Uint8Array(await f.arrayBuffer()))}catch(e){bad.push([f.name,'could not be opened: '+e.message])}
+ try{navigator.storage?.persist?.()}catch{}await load();return{good,bad}}
+/* ---- commentary and dictionary ---- */
+const BUILT=[['mhc','Matthew Henry, concise'],['mhw','Matthew Henry, complete'],['fbm','F. B. Meyer, day by day']];
+const comms=()=>[...BUILT,...all.filter(x=>x.kind==='note').map(x=>[x.id,x.name])],extras=()=>all.filter(x=>x.kind);
+async function comment(k,b,c){if(!PACKS[k])return(await run('readonly',(l,s)=>s.get(k+'/'+b)))?.[c-1]||[];
+ return pack(k,b,c,'study/'+k)}
+async function pack(k,b,c,path){let o=c-1;for(const x of B){if(x.id===b)break;o+=x.c}const p=PACKS[k],f=p.findLastIndex(s=>s<=o);return(await get(`${path}${f}.json`))[o-p[f]].s}
+const chain=(b,c)=>pack('chain',b,c,'chain/c');
+const index=()=>get('dict/index.json'),mine=async()=>words??=Promise.all(all.filter(x=>x.kind==='dict').map(async x=>({name:x.name,m:new Map((await run('readonly',(l,s)=>s.get(x.id+'/words'))).map(w=>[w[0].toUpperCase(),w]))})));
+async function lookup(q,topics){let i=await get(topics?'topics/index.json':'dict/index.json');if(!topics&&(await mine()).length){const h=new Set(i.map(x=>x[0].toUpperCase()));i=[...i];for(const d of await mine())for(const[k,w]of d.m)if(!h.has(k)){h.add(k);i.push([w[0],-1])}}const u=q.trim().toUpperCase();if(!u)return[];const e=i.filter(x=>x[0].toUpperCase()===u);return[...e,...i.filter(x=>x[0].toUpperCase().startsWith(u)&&!e.includes(x)),...i.filter(x=>!x[0].toUpperCase().startsWith(u)&&x[0].toUpperCase().includes(u))].slice(0,24)}
+const entry=async x=>{const e=x[1]<0?{n:x[0],d:[]}:(await get(`dict/d${x[1]}.json`)).find(e=>e.n===x[0]),d=(await mine()).flatMap(m=>{const w=m.m.get(x[0].toUpperCase());return w?[[m.name,w[1]]]:[]});return{n:e.n,d:[...d,...e.d]}};
+/* Strong's: numbered KJV words by chapter, and the Hebrew and Greek dictionaries */
+const tags=async(b,c)=>(await pack('word',b,c,'strong/w')).map((s,i)=>{let at=0;return s.split(' ').map(x=>{const[n,g]=x.split(':'),r={from:at,to:at+ +n,ids:g?g.split('.').map(y=>(B.findIndex(z=>z.id===b)<39?'H':'G')+y):[]};at=r.to;return r})});
+const strong=async id=>(await get(`strong/${id[0].toLowerCase()}${Math.floor(+id.slice(1)/500)}.json`)).find(e=>e.i===id);
+const refs=v=>{const out=[];let o=0,k=0,base=0,bi=0,c=1;if(v)for(const d of v.split(',')){o+=parseInt(d,36);while(o>=base+VERSES[k]){base+=VERSES[k++];if(++c>B[bi].c){bi++;c=1}}out.push(`${B[bi].id} ${c}:${o-base+1}`)}return out};
+const topic=async x=>(await get(`topics/t${x[1]}.json`)).find(e=>e.n===x[0]);
+async function names(vs){const i=await index(),m=new Map(i.map(x=>[x[0].toUpperCase(),x])),f=new Map;for(const v of vs)for(const w of(v||'').matchAll(/(?<=[a-z,;]\s)\p{Lu}[\p{L}-]+/gu)){const h=m.get(w[0].toUpperCase());if(h&&!/^(I|O|He|His|Him|And|For|The|Behold|Go|Come|Let|Who|What|Yea|Lord|My|Me|You|Your|One|Holy)$/i.test(w[0]))f.set(h[0],h)}return[...f.values()].slice(0,30)}
+return{load,versions,ver,chapter,remove,add,read,comms,extras,comment,chain,topic,tags,strong,refs,lookup,entry,names}})();

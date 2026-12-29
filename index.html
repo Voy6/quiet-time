@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Morning quiet time</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data:;manifest-src 'self';worker-src 'self';connect-src 'self';base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta name="description" content="A morning hour with God: be still, read, reflect, pray, respond.">
+<meta name="theme-color" content="#1c0917"><meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quiet time"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css"></head><body>
+<header>
+<svg id="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" role="img" aria-label="The heavens opening in gold and scarlet over the sea at sunrise, with a fishing canoe and palms">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="s0"/><stop id="s1" offset=".62"/><stop id="s2" offset="1"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop id="s3"/><stop id="s4" offset="1"/></linearGradient><radialGradient id="halo"><stop stop-color="#fff1c4"/><stop offset=".25" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ff9a5c" stop-opacity="0"/></radialGradient><linearGradient id="ray" gradientUnits="userSpaceOnUse" x1="800" y1="800" x2="800" y2="-100"><stop stop-color="#ffe3a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></linearGradient><clipPath id="up"><path d="M0 0H1600V800H0z"/></clipPath></defs>
+<path fill="url(#sky)" d="M0 0H1600V802H0z"/><g id="stars" fill="#fff1d6"></g>
+<g clip-path="url(#up)"><g id="sun"><g id="rays" fill="url(#ray)"></g><circle cx="800" cy="800" r="430" fill="url(#halo)"/><circle cx="800" cy="800" r="66" fill="#fff6d8"/></g><g id="clouds"></g></g>
+<path d="M0 802q170-54 330-30t250 30zM1600 802q-190-70-360-34t-200 34z" fill="#5a1838" opacity=".75"/>
+<path fill="url(#sea)" d="M0 800H1600V1000H0z"/><g id="glint" fill="#ffe9b0"></g>
+<g transform="translate(330 470)"><path d="M120 420c60 20 190 22 270-6-14 34-40 46-126 46-80 0-126-10-144-40z" fill="#7d1a24"/><path d="M120 420c60 20 190 22 270-6l-6 12c-80 24-190 24-256 6z" fill="#f6cb6b"/><path d="M150 446c60 16 160 14 206-4" fill="none" stroke="#fdf3e4" stroke-width="4"/><path d="M322 424l-4-34q0-12 10-12t11 12l1 32z" fill="#1c0917"/><circle cx="328" cy="368" r="9" fill="#1c0917"/><path d="M330 392l46 62" stroke="#1c0917" stroke-width="5"/><path d="M112 462q150 20 292-4-60 26-150 24t-142-20z" fill="#1c0917" opacity=".55"/></g>
+<g transform="translate(900 482)"><path d="M400 520q130-76 320-80v80z" fill="#1c0917"/><g fill="none" stroke="#1c0917" stroke-linecap="round"><path d="M590 480q-6-150-62-262" stroke-width="15"/><path d="M650 470q12-100-6-170" stroke-width="11"/></g><g fill="#1c0917"><path d="M528 218q-60-52-126-14 70-8 126 14zM528 218q-74-10-100 58 44-44 100-58zM528 218q-34-76-96-84 58 30 96 84zM528 218q6-80 70-102-34 46-70 102zM528 218q60-58 124-20-68-6-124 20zM528 218q66 4 78 72-32-50-78-72zM528 218q-28 20-28 76 18-46 28-76z"/><path d="M644 300q-40-40-84-14 44-4 84 14zM644 300q-46 0-58 44 26-30 58-44zM644 300q0-54 40-72-18 34-40 72zM644 300q36-34 72-10-38 0-72 10zM644 300q40 6 46 48-18-32-46-48zM644 300q-22-48-60-52 34 20 60 52z"/></g></g>
+<g transform="translate(700 482) scale(-1 1)"><path d="M400 520q130-76 320-80v80z" fill="#1c0917"/><path d="M590 480q-6-150-62-262" fill="none" stroke="#1c0917" stroke-width="15" stroke-linecap="round"/><g fill="#1c0917"><path d="M528 218q-60-52-126-14 70-8 126 14zM528 218q-74-10-100 58 44-44 100-58zM528 218q-34-76-96-84 58 30 96 84zM528 218q6-80 70-102-34 46-70 102zM528 218q60-58 124-20-68-6-124 20zM528 218q66 4 78 72-32-50-78-72zM528 218q-28 20-28 76 18-46 28-76z"/></g></g></svg>
+<div class="hail"><p id="date"></p><h1>Morning quiet time</h1><p id="call"></p><p id="callref"></p><div id="clock" role="timer">5:00</div><p id="now"></p>
+<div class="row"><button class="go" id="start">Start</button><button id="next">Next step</button><button id="reset">Restart step</button></div>
+<div class="row"><div class="seg" id="len" role="group" aria-label="Session length"></div><button id="bell" aria-pressed="true">Chime on</button></div></div></header>
+<nav><div class="in"><a href="#today">Today</a><a href="#choose">Choose a reading</a><a href="#library">Library</a><a href="#prayers">Prayer list</a><a href="#journal">Journal</a></div></nav>
+<main class="band body"><div class="in">
+<p id="status" class="soft" role="status" style="margin-bottom:16px" hidden></p>
+<section id="v-today"><div id="steps"></div>
+<div data-s="0" class="stack"><h2>Be still before God</h2><blockquote>Be still, and know that I am God.<cite>Psalm 46:10, KJV</cite></blockquote>
+<div class="two"><div><h3>Settle</h3><p>Put your phone on silent. Sit or kneel. Breathe slowly and let the noise go.</p></div><div><h3>Welcome Him</h3><p>Thank God that you woke up today. You are coming to a Father who is glad to meet you.</p></div><div><h3>Ask Him to speak</h3><p>Pray Samuel’s prayer: “Speak; for thy servant heareth” (1 Samuel 3:10). Then wait quietly.</p></div></div></div>
+<div class="desk" id="desk"><div><div data-s="1" class="stack"><h2 id="ref"></h2><div class="tools"><label>Version<select id="tr"></select></label><label>Beside it<select id="cmp"></select></label><button id="other">Choose another passage</button></div><p id="vnote" class="soft" hidden></p>
+<p class="soft">Read slowly. Tap any word to see its Hebrew or Greek. Tap a verse number to keep that verse in today’s journal.</p><div id="text"></div>
+<div class="row"><button id="prev">Previous chapter</button><button class="go" id="done">Finished, open next chapter</button></div></div>
+<div data-s="2" class="stack"><h2>Reflect on what you read</h2><p id="kept" class="soft"></p><div class="two">
+<label>What does this show me about God?<textarea id="god" data-f="god"></textarea></label><label>What does it show me about myself?<textarea id="me" data-f="me"></textarea></label>
+<label>Is there a promise to hold, a command to obey, a sin to leave or an example to follow?<textarea id="find" data-f="find"></textarea></label><label>What did this mean to the people who first heard it?<textarea id="then" data-f="then"></textarea></label></div></div>
+<div id="dock"><button data-open="">Study this chapter</button></div></div>
+<aside id="study" aria-label="Study panel"><div class="top"><div class="row" style="flex-wrap:nowrap"><div class="seg" id="stab" style="flex:1"><button data-m="w">Hebrew, Greek</button><button data-m="c">Commentary</button><button data-m="x">Chain</button><button data-m="t">Topics</button><button data-m="d">Dictionary</button><button data-m="n">My notes</button></div><button id="sclose" aria-label="Close study panel">✕</button></div><select id="cm" aria-label="Commentary"></select><input id="dq" type="search" placeholder="Look up a name, place or word" aria-label="Look up in the dictionaries" autocomplete="off"></div><div id="sbody" tabindex="0"></div></aside></div>
+<div data-s="3" class="stack"><h2>Pray</h2><div class="two">
+<div><h3>Adoration</h3><p>Praise God for who He is, using what you just read. “Great is the LORD, and greatly to be praised” (Psalm 145:3).</p></div>
+<div><h3>Confession</h3><p>Be honest about where you have fallen short, and receive His forgiveness (1 John 1:9).</p></div>
+<div><h3>Thanksgiving</h3><p>Name three things from the last day. “In every thing give thanks” (1 Thessalonians 5:18).</p></div>
+<div><h3>Supplication</h3><p>Bring your needs, then pray for others by name (Philippians 4:6).</p></div></div>
+<div><h3>Your requests</h3><ul id="todaypr"></ul><p id="nopr" class="soft">Your prayer list is empty. Add people and needs, and they will wait here each morning.</p><p style="margin-top:12px"><button id="topr">Open prayer list</button></p></div>
+<label>Prayer notes<textarea id="pnote" data-f="pnote"></textarea></label></div>
+<div data-s="4" class="stack"><h2>Respond and carry it into the day</h2><div class="two">
+<label>What do I sense God saying to me?<textarea id="hear" data-f="hear"></textarea></label><label>One thing I will do today because of it<textarea id="todo" data-f="todo"></textarea></label></div>
+<p>“Be ye doers of the word, and not hearers only” (James 1:22).</p><div class="row"><button class="go" id="amen">Amen, finish</button><span id="fin" role="status"></span></div></div>
+</section>
+<section id="v-choose" class="stack" hidden><h2>Where would you like to read?</h2>
+<form id="find-ref" class="row"><label style="flex:1 1 220px">Go straight to a passage<input id="q" placeholder="John 3, or 1 Samuel 16" autocomplete="off"></label><button class="go" style="align-self:end">Open</button></form><p id="qerr" role="alert" hidden></p>
+<button id="cont" style="justify-self:start"></button>
+<div class="stack"><h3>Or be led: what is on your heart this morning?</h3><div class="chips" id="hearts"></div><div class="sug" id="sug"></div></div>
+<div class="stack"><h3>Or browse every book</h3><div id="chbox" class="stack" hidden><h3 id="chname"></h3><div class="chs" id="chs"></div></div>
+<h3>Old Testament</h3><div class="books" id="ot"></div><h3>New Testament</h3><div class="books" id="nt"></div></div></section>
+<section id="v-library" class="stack" hidden><h2>Your library</h2>
+<div id="keepall"><h3>Read without internet</h3><p>The King James Bible is already saved on this device. Save the rest too: the Berean Bible, Hebrew and Greek, commentaries, chain, topics and dictionaries. Use Wi-Fi if you can; it is about 24 MB.</p><div class="row"><button id="ka">Save everything on this device</button></div><progress id="kap" max="1" value="0" hidden></progress><p id="kas" class="soft" role="status"></p></div><div id="drop"><h3>Bring in your own Bibles and study books</h3><p>Choose your FreeShow zip as it is, or single files. Every Bible inside will be added. Commentaries and dictionaries you own as MyBible, MySword or e-Sword modules can be added too.</p><label style="display:block"><input id="files" type="file" multiple ><span class="pick go">Choose zip or files</span></label><p id="imp" role="status" class="soft">Your files stay in this browser. They are not uploaded or shared.</p></div>
+<div id="impout"></div><div><h3>Bible versions</h3><ul id="vers"></ul></div><div id="mybox"><h3>Your commentaries and dictionaries</h3><ul id="mine"></ul></div>
+<div class="two"><div><h3>Commentaries</h3><p>Matthew Henry’s Complete Commentary, in full, and his Concise Commentary, both covering every chapter. F. B. Meyer’s Through the Bible Day by Day covers 973 chapters.</p></div><div><h3>Dictionaries</h3><p>Easton’s (1897), Smith’s (1863) and Hitchcock’s Bible Names. Open them beside any chapter in Read or Reflect.</p></div><div><h3>Chain references</h3><p>The Treasury of Scripture Knowledge: more than 300,000 references, tied to the exact phrase in each verse. Follow one verse to the next.</p></div><div><h3>Hebrew and Greek</h3><p>KJV words linked to Strong’s dictionaries: 14,197 original words with meaning, sound, origin and every verse where they appear.</p></div><div><h3>Topics</h3><p>Nave’s Topical Bible: 5,319 subjects with their verses.</p></div></div>
+<p class="soft">Texts are public domain. Digital editions: lyteword (Matthew Henry, CC0), thefrenchpressed (Meyer), NEUU Bible Dictionary Dataset (CC BY 4.0, reformatted), CrossReferences.org (Treasury, CC0), elcafe7 (Nave’s), Open Scriptures (Strong’s dictionaries, CC BY-SA, reformatted), luvlylavnder (numbered KJV, CC0), scrollmapper (Bibles).</p></section>
+<section id="v-prayers" class="stack" hidden><h2>Prayer list</h2>
+<form id="addpr" class="row"><label style="flex:3 1 240px">Who or what are you praying for?<input id="ptext" autocomplete="off"></label><label style="flex:1 1 140px">Group<select id="pcat"><option>Family<option>Friends<option>Church<option>Work<option>Nation<option>Salvation<option>Myself</select></label><button class="go" style="align-self:end">Add</button></form>
+<ul id="open"></ul><p id="pempty" class="soft">Nothing here yet. Add your first request above.</p><div id="ansbox"><h3>Answered</h3><ul id="ans"></ul></div></section>
+<section id="v-journal" class="stack" hidden><h2>Journal</h2><div id="safe"><h3>Keep it safe</h3><p>A backup holds your journal, study notes, prayers and reading record in one file. Your entries live only on this device, so the backup is what saves them if the phone is lost or the app is deleted. It is not locked with a password, so store it somewhere private.</p><div class="row"><button class="go" id="bk">Download backup</button><button id="bkread">Download a copy to read or print</button><label style="display:block"><input id="bkin" type="file" accept=".json,application/json"><span class="pick">Restore from a backup</span></label></div><p id="bksay" class="soft" role="status"></p></div><p id="sum"></p><label>Search your journal<input id="jq" type="search"></label><div id="days"></div><div id="jnotes"><h3>Study notes</h3><ul id="jnl"></ul></div><p id="jempty" class="soft">Your first entry will appear here as soon as you write or keep a verse.</p></section>
+</div></main>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<script src="data.js"></script><script src="lib/fflate.js"></script>
+<script src="books.js"></script><script src="study.js"></script>
+<script src="files.js"></script><script src="app.js"></script></body></html>
