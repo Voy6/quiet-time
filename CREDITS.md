@@ -10,3 +10,5 @@
 - Nave's Topical Bible: public domain text, digital edition by elcafe7.
 - Fonts: Cinzel, Alegreya, Alegreya Sans, Gentium Book Plus, Noto Serif Hebrew, all SIL Open Font License 1.1.
 - Code libraries: fflate (MIT), sql.js (MIT, containing SQLite, public domain).
+
+The LICENSE file covers the app code only. Texts and data keep the licences listed above.
